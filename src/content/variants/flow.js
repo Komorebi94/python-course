@@ -1,0 +1,186 @@
+export const flowVariants = {
+  if: ['多分支、独立判断与提前返回', 'elif 链只执行第一个成立的分支。多个独立 if 都有机会执行。函数可用提前返回减少嵌套。', String.raw`def grade(score):
+    if score >= 90:
+        return "优秀"
+    if score >= 60:
+        return "通过"
+    return "重试"
+
+score = 95
+if score >= 60:
+    print("达到及格线")
+if score >= 90:
+    print("达到优秀线")
+print(grade(score))`],
+  for: ['直接遍历、enumerate 与 zip', '需要索引时用 enumerate，需要并行遍历时用 zip。zip 默认截断到最短输入，3.10 起可传 strict=True 检查长度。', String.raw`names = ["Ada", "Lin"]
+scores = [90, 95]
+for name in names:
+    print(name)
+for number, name in enumerate(names, start=1):
+    print(number, name)
+for name, score in zip(names, scores, strict=True):
+    print(name, score)`],
+  while: ['自然结束与带 break 的无限循环', '计数条件放在循环头时，每轮先判断。while True 可在读到结束标记后从循环体内部退出。', String.raw`left = 2
+while left:
+    print(left)
+    left -= 1
+
+values = iter([2, 1])
+while True:
+    value = next(values, None)
+    if value is None:
+        break
+    print(value)`],
+  'loop-control': ['循环 else 与 next 默认值', '用于查找首个匹配时，for...else 可区分找到和遍历完毕。next 配合生成器表达式也能实现首项查找。', String.raw`numbers = [2, 4, 7, 9]
+for number in numbers:
+    if number % 2:
+        first = number
+        break
+else:
+    first = None
+
+same = next((number for number in numbers if number % 2), None)
+print(first == same, first)`],
+  match: ['按值匹配、守卫与普通分支', '布尔值、None 和数字等可直接写为模式。守卫能加入范围和其他表达式条件。只有值判断时也可用 if。', String.raw`status = 204
+match status:
+    case 200 | 204:
+        print("成功")
+    case code if 400 <= code < 500:
+        print("客户端错误")
+    case _:
+        print("其他")
+
+if status in (200, 204):
+    print("成功")`],
+  patterns: ['字面模式、限定值、捕获与类位置参数', '限定值如 Status.OK 会比较值。裸名称会绑定值。类模式的位置参数按 __match_args__ 映射到属性。', String.raw`from dataclasses import dataclass
+from enum import Enum
+
+class Status(Enum):
+    OK = "ok"
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+for item in (Status.OK, Point(0, 3), [2, 4], None):
+    match item:
+        case Status.OK:
+            print("完成")
+        case Point(0, y):
+            print(y)
+        case [x, y] as pair:
+            print(x + y, pair)
+        case captured:
+            print("其余", captured)`],
+  'def-return': ['单值、多个值与提前退出', 'return x, y 返回一个元组，可在调用处解包。无值返回会得到 None，常用于提前结束。', String.raw`def bounds(values):
+    if not values:
+        return
+    return min(values), max(values)
+
+low, high = bounds([9, 3, 5])
+print(low, high, bounds([]) is None)`],
+  parameters: ['五类参数在同一个签名中', '签名可同时包含仅位置、位置或关键字、可变位置、仅关键字及可变关键字参数。*args 的存在已经划出了仅关键字参数。', String.raw`def report(source, /, count=1, *items, prefix="", **meta):
+    return source, count, items, prefix, meta
+
+print(report("file", 2, "a", "b", prefix="P", owner="Ada"))
+print(report("file", count=3, prefix="Q"))`],
+  defaults: ['共享默认容器与按调用创建容器', '若默认对象为列表，所有省略该参数的调用共享该列表。None 分支可让每次省略都创建新列表。', String.raw`def shared(value, items=[]):
+    items.append(value)
+    return items[:]
+
+def separate(value, items=None):
+    if items is None:
+        items = []
+    items.append(value)
+    return items
+
+print(shared(1), shared(2))
+print(separate(1), separate(2))`],
+  variadic: ['逐个传参、序列展开与映射展开', '位置参数可用星号展开，关键字可用双星号展开。调用中的键应为字符串，重复的参数会触发 TypeError。', String.raw`def combine(a, b, *, sep="-"):
+    return f"{a}{sep}{b}"
+
+print(combine("x", "y", sep="/"))
+print(combine(*("x", "y"), **{"sep": "/"}))
+print(combine(**{"a": "x", "b": "y"}, sep="/"))`],
+  lambda: ['lambda、普通函数与现有取值器', '短排序键可用 lambda，复杂逻辑用 def 便于命名和调试。只取某一项时也可直接用 itemgetter。', String.raw`from operator import itemgetter
+
+pairs = [("a", 2), ("b", 1)]
+
+def key(pair):
+    return pair[1]
+
+print(sorted(pairs, key=key))
+print(sorted(pairs, key=lambda pair: pair[1]))
+print(sorted(pairs, key=itemgetter(1)))`],
+  closures: ['工厂函数、默认参数与 partial', '工厂函数让每次调用建立独立绑定。默认参数和 functools.partial 也能固定当时传入的对象。', String.raw`from functools import partial
+from operator import mul
+
+def make_multiplier(n):
+    return lambda value: n * value
+
+functions = [make_multiplier(n) for n in range(3)]
+stored = [lambda value, n=n: n * value for n in range(3)]
+bound = [partial(mul, n) for n in range(3)]
+print([[fn(10) for fn in group] for group in (functions, stored, bound)])`],
+  decorators: ['@ 装饰、手动包装与带参数的装饰器', '无参数装饰器接收函数。有参数时先调用工厂，得到接收函数的装饰器。手动重新绑定可展示同样的变换。', String.raw`from functools import wraps
+
+def tagged(tag):
+    def decorate(fn):
+        @wraps(fn)
+        def wrapped():
+            return tag + fn()
+        return wrapped
+    return decorate
+
+@tagged("ID-")
+def first():
+    return "7"
+
+def second():
+    return "7"
+
+second = tagged("ID-")(second)
+print(first() == second())`],
+  'function-annotations': ['直接类型、字符串前向引用与运行时校验', '注解可写类型表达式或字符串。想在实际调用时限制值类型，需要显式检查。可用 get_type_hints 解析常见类型提示。', String.raw`from typing import get_type_hints
+
+def twice(value: "int") -> int:
+    if not isinstance(value, int):
+        raise TypeError("需要整数")
+    return value * 2
+
+print(twice(4), get_type_hints(twice))`],
+  'list-comprehensions': ['for 累加、列表推导式与 map', '列表推导式适合组合转换和筛选。没有筛选且已有转换函数时，可以用 map，再按需转为列表。', String.raw`numbers = [1, 2, 3]
+loop = []
+for number in numbers:
+    loop.append(number ** 2)
+compact = [number ** 2 for number in numbers]
+mapped = list(map(lambda number: number ** 2, numbers))
+print(loop == compact == mapped)`],
+  'dict-set-comprehensions': ['推导式与 dict、set 构造器', '字典可以消费键值对迭代器，集合消费元素迭代器。给字典重复的键时，后出现的值覆盖前面的值。', String.raw`names = ["Ada", "Lin", "ADA"]
+lookup = {name.lower(): name for name in names}
+pairs = dict((name.lower(), name) for name in names)
+unique = {name.lower() for name in names}
+print(lookup == pairs, sorted(unique))`],
+  'nested-comprehensions': ['嵌套循环与二维列表', '连续 for 子句会把结果展平。把内层推导式作为元素表达式，则会保留每组边界。', String.raw`rows = [[1, 2], [3, 4]]
+flat = [value * 2 for row in rows for value in row]
+matrix = [[value * 2 for value in row] for row in rows]
+print(flat, matrix)`],
+  'display-unpacking': ['拼接、展开与多字典合并', '展开可以混合多个来源与单独元素。字典覆盖取决于从左到右的顺序。列表的 extend 则会修改原容器。', String.raw`left, right = [1, 2], [3, 4]
+print([*left, *right] == left + right)
+copy = left.copy()
+copy.extend(right)
+print(copy, left)
+a, b = {"x": 1}, {"x": 2, "y": 3}
+print({**a, **b} == (a | b))`],
+  'generator-expressions': ['惰性传递、即时容器与重复迭代', '把生成器表达式交给聚合函数可按需计算。需要重复遍历或随机索引时，先构建列表。', String.raw`stream = (n * 2 for n in range(3))
+print(sum(stream), list(stream))
+saved = [n * 2 for n in range(3)]
+print(sum(saved), list(saved), saved[1])`],
+  'comprehension-unpacking': ['3.15 展开式、嵌套 for 与 chain', '对普通序列展平时，星号输出与两级循环结果相同。旧版本仍可使用两级循环或 itertools.chain。', String.raw`from itertools import chain
+
+chunks = [[1, 2], [], [3]]
+print([*chunk for chunk in chunks])
+print([item for chunk in chunks for item in chunk])
+print(list(chain.from_iterable(chunks)))`],
+}
