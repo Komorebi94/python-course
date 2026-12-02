@@ -140,7 +140,7 @@ options = {"timeout": None}
 frozen = frozendict(options)
 options["timeout"] = 30
 print(frozen.get("missing", unset) is unset)
-print(frozen.get("timeout", unset) is None)`],
+print(frozen.get("timeout", unset) is None)`, '3.15'],
   arithmetic: ['divmod、pow、地板除与矩阵运算符', 'divmod 一次得到商和余数。pow 的三参数形式计算模幂。自定义类型可通过 __matmul__ 支持 @。', String.raw`q, r = divmod(-7, 3)
 print(q == -7 // 3, r == -7 % 3)
 print(pow(3, 4) == 3**4, pow(3, 4, 7) == 3**4 % 7)

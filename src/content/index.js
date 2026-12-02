@@ -21,13 +21,24 @@ export const chapters = [...foundations, ...flow, ...advanced, ...language, tips
   ...chapter,
   reference: new URL(chapter.reference, officialReference).href,
   topics: chapter.topics.map(([id, title, tags, description, code, note, since]) => {
-    const [variantTitle, variantDescription, variantCode] = variants[id] ?? []
+    const [variantTitle, variantDescription, variantCode, variantSince] = variants[id] ?? []
     const variant = variantCode
-      ? { title: variantTitle, description: variantDescription, code: variantCode }
+      ? { title: variantTitle, description: variantDescription, code: variantCode, since: variantSince }
       : undefined
     return { id, title, tags, description, code, note, since, variant }
   }),
 }))
+
+const browserPythonVersion = '3.14'
+
+export function getUnavailableReason({ code, since }, wasm = globalThis.WebAssembly) {
+  if (since && since.localeCompare(browserPythonVersion, 'en', { numeric: true }) > 0) {
+    return `此示例需要 Python ${since}，页面运行环境为 Python ${browserPythonVersion}。`
+  }
+  if (code.includes('asyncio.run(') && !(wasm?.Suspending && wasm.promising)) {
+    return '当前浏览器缺少 asyncio.run() 所需的 WebAssembly JSPI 支持，可复制到本地 Python 运行。'
+  }
+}
 
 const normalize = (text) => text.normalize('NFKC').toLowerCase()
 

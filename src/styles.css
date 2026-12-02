@@ -127,19 +127,23 @@ main { min-width: 0; padding: 36px clamp(26px, 3.25vw, 58px) 0; }
 }
 .hero-code { margin-top: 0; box-shadow: 0 17px 33px #12387930, 0 2px 6px #17396728; }
 .code-toolbar {
-  display: flex; align-items: center; justify-content: space-between; min-height: 41px; background: #18263f;
-  border-bottom: 1px solid #263651; padding: 4px 11px 4px 13px; gap: 10px; color: #bac9df;
+  display: flex; flex-wrap: wrap; align-items: center; min-height: 41px; background: #18263f;
+  border-bottom: 1px solid #263651; padding: 4px 11px 4px 13px; gap: 4px 10px; color: #bac9df;
 }
 .file-label { display: inline-flex; gap: 7px; align-items: center; font: 600 .79rem var(--mono); white-space: nowrap; }
 .file-label i { width: 7px; height: 7px; border-radius: 50%; background: #f38592; }
 .file-label i:nth-child(2) { background: #ffce7c; }
 .file-label i:nth-child(3) { background: #82d5ac; }
 .file-label i:last-of-type { margin-right: 5px; }
-.copy-button {
+.code-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; margin-left: auto; }
+.code-action {
   display: flex; gap: 5px; align-items: center; color: #c8d6ec; background: transparent; white-space: nowrap;
   border: 0; border-radius: 5px; padding: 5px; min-height: 29px; font-size: .78rem;
 }
 .copy-button:hover { color: white; background: #2a3a58; }
+.run-button { color: #a4e3c1; background: #203c40; padding-inline: 8px; }
+.run-button:hover { color: #d2ffe6; background: #2a4c4e; }
+.run-unavailable { color: #cfdaea; font-size: .77rem; }
 .code-body {
   display: grid; grid-template-columns: auto minmax(0, 1fr); font: .9rem/1.65 var(--mono);
   font-variant-ligatures: none;
@@ -163,6 +167,15 @@ main { min-width: 0; padding: 36px clamp(26px, 3.25vw, 58px) 0; }
 .token.operator, .token.punctuation { color: #b9c9e5; }
 .token.interpolation-punctuation, .token.format-spec { color: #ffcd8a; }
 .copy-error { color: #ffcd8a !important; font-size: .82rem !important; padding: 0 15px 12px; }
+.execution-result {
+  background: #152238; border-top: 1px solid #2c3f5a; padding: 10px 14px; color: #b0c4df;
+  font-size: .8rem; line-height: 1.5;
+}
+.execution-result[data-status="error"] { color: #ffb6b0; }
+.execution-result pre {
+  overflow: auto; max-height: 18rem; margin-top: 5px; color: #e5efff;
+  white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.55 var(--mono);
+}
 
 .chapter-directory, .topic { scroll-margin-top: calc(var(--head) + 20px); }
 .chapter-directory { margin-top: 33px; }

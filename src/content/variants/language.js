@@ -113,7 +113,7 @@ def average(values):
     from statistics import mean
     return mean(values)
 
-print(average([1, 2, 3]), stats.mean([1, 2, 3]))`],
+print(average([1, 2, 3]), stats.mean([1, 2, 3]))`, '3.15'],
   'variable-annotations': ['仅注解、注解赋值与类型对象', '写出注解可以先声明将来使用的名称。初次读取前仍需要赋值。模块注解可通过模块对象的 __annotations__ 读取。', String.raw`import sys
 
 label: str
@@ -200,5 +200,5 @@ class Counters(TypedDict, extra_items=int):
 
 config: Config = {"debug": False}
 counts: Counters = {"name": "api", "hits": 3}
-print(config, counts)`],
+print(config, counts)`, '3.15'],
 }

@@ -4,7 +4,7 @@ import ChapterNav from './components/ChapterNav.vue'
 import CodeBlock from './components/CodeBlock.vue'
 import Icon from './components/Icon.vue'
 import SearchDialog from './components/SearchDialog.vue'
-import { chapters, grammarReference, officialReference, releaseReference, topics } from './content/index.js'
+import { chapters, getUnavailableReason, grammarReference, officialReference, releaseReference, topics } from './content/index.js'
 
 const search = ref(null)
 const menu = ref(null)
@@ -166,13 +166,13 @@ onUnmounted(() => {
               </h2>
               <span v-if="topic.since" class="topic-version">Python {{ topic.since }}+</span>
               <p>{{ topic.description }}</p>
-              <CodeBlock :code="topic.code" />
+              <CodeBlock :code="topic.code" :unavailable-reason="getUnavailableReason(topic)" />
               <p v-if="topic.note" class="topic-note"><Icon name="info" :size="18" /><span>{{ topic.note }}</span></p>
               <details v-if="topic.variant" class="topic-variant" :open="selectedTopic?.id === topic.id">
                 <summary><span>写法对照</span>{{ topic.variant.title }}</summary>
                 <div class="variant-content">
                   <p>{{ topic.variant.description }}</p>
-                  <CodeBlock :code="topic.variant.code" />
+                  <CodeBlock :code="topic.variant.code" :unavailable-reason="getUnavailableReason(topic.variant)" />
                 </div>
               </details>
             </article>
