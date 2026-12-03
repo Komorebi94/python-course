@@ -17,8 +17,10 @@ const next = computed(() => chapters[chapterIndex.value + 1])
 
 const heroCode = `# 从一行代码开始
 def greet(name: str) -> str:
+    # f-string 会把 name 的值填进问候语。
     return f"你好，{name}！"
 
+# greet 返回字符串，print 再把它显示出来。
 print(greet("Python"))
 # 你好，Python！`
 
